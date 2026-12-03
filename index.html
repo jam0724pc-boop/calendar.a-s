@@ -1184,7 +1184,67 @@ const kid=()=>S.kids.find(k=>k.id===current)||S.kids[0];
 const rec=d=>(S.data[current]||{})[key(d)]||{};
 const esc=s=>String(s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
-function save(){Store.set(KEY,JSON.stringify(S));}
+/* ===== ほぞん と よみなおし =====
+   iPadで おなじ ページが 2つ ひらいて いたり（タブや ホームがめんの アイコン）、
+   あさ ひらいた ままの ページを よるに また つかうと、ふるい きおくの ままで
+   ひょうじ・ほぞん して しまう ことが あった。
+   → がめんに もどる たびに ほぞんした ないようを よみなおす。
+   → ほぞんの まえに、ほかで あたらしく ほぞん されて いたら まぜてから ほぞんする。 */
+function applyStored(o){
+  if(!o)return;
+  if(o.kids)S.kids=o.kids;
+  if(o.cards&&o.cards.length)S.cards=o.cards;
+  if(o.data)S.data=o.data;
+  if(o.cv)S.cv=o.cv;
+  if(o.sound!==undefined)S.sound=o.sound;
+  if(o.dex)S.dex=o.dex;
+  if(o.pull)S.pull=o.pull;
+  if(o.comp)S.comp=o.comp;
+  if(o.pin)S.pin=o.pin;
+  S.rev=o.rev||0;
+}
+function readStoredSync(){
+  try{const raw=localStorage.getItem(KEY);return raw?JSON.parse(raw):null;}catch(e){return null;}
+}
+/* 2つの きろくを まぜる（ひにちごとに。りょうほうに あれば いまの ほうを つかう） */
+function mergeInto(base,ours){
+  const out=JSON.parse(JSON.stringify(base));
+  ["data","dex","pull","comp"].forEach(f=>{
+    const a=out[f]=out[f]||{},b=ours[f]||{};
+    Object.keys(b).forEach(kid=>{
+      a[kid]=a[kid]||{};
+      Object.keys(b[kid]).forEach(k=>{
+        const bv=b[kid][k],av=a[kid][k];
+        if(av&&bv&&typeof av==="object"&&typeof bv==="object"&&!Array.isArray(av))a[kid][k]={...av,...bv};
+        else a[kid][k]=bv;
+      });
+    });
+  });
+  ["kids","cards","sound","pin","cv"].forEach(f=>{if(ours[f]!==undefined)out[f]=ours[f];});
+  return out;
+}
+function save(){
+  const st=readStoredSync();
+  if(st&&(st.rev||0)>(S.rev||0)){           // ほかの ページが さきに ほぞん していた
+    const m=mergeInto(st,S);applyStored(m);S.rev=st.rev||0;
+  }
+  S.rev=(S.rev||0)+1;
+  Store.set(KEY,JSON.stringify(S));
+}
+function resyncFromStore(){
+  const st=readStoredSync();
+  if(!st||(st.rev||0)===(S.rev||0))return false;
+  const keep=current;applyStored(st);
+  if(!S.kids.some(k=>k.id===keep))current=S.kids[0].id;
+  S.dex=S.dex||{};S.pull=S.pull||{};
+  S.kids.forEach(k=>{S.data[k.id]=S.data[k.id]||{};S.dex[k.id]=S.dex[k.id]||{};S.pull[k.id]=S.pull[k.id]||{};});
+  try{renderKids();render();}catch(e){}
+  return true;
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)resyncFromStore();});
+window.addEventListener("pageshow",()=>resyncFromStore());
+window.addEventListener("focus",()=>resyncFromStore());
+window.addEventListener("storage",e=>{if(e.key===KEY)resyncFromStore();});
 
 /* ===== びょうが ===== */
 function renderKids(){
@@ -2259,17 +2319,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel();});
 /* ===== スタート ===== */
 (async function(){
   const raw=await Store.get(KEY);
-  if(raw){try{
-    const o=JSON.parse(raw);
-    if(o.kids)S.kids=o.kids;
-    if(o.cards&&o.cards.length)S.cards=o.cards;
-    if(o.data)S.data=o.data;
-    if(o.cv)S.cv=o.cv;
-    if(o.sound!==undefined)S.sound=o.sound;
-    if(o.dex)S.dex=o.dex;
-    if(o.pull)S.pull=o.pull;
-    if(o.pin)S.pin=o.pin;
-  }catch(e){}}
+  if(raw){try{ applyStored(JSON.parse(raw)); }catch(e){}}
   // よく使うカードを先頭にそろえる（1どだけ）
   if(!S.cv||S.cv<2){
     const rest=S.cards.filter(c=>!FREQ.some(f=>f.id===c.id));
