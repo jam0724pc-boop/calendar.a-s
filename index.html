@@ -590,14 +590,14 @@ button{font-family:inherit;color:inherit}
 html,body,button,a,input,select,label,.cell,.panel{touch-action:manipulation}
 @media (max-height:900px){
   .kid{padding:8px 6px 7px;gap:3px;font-size:1.2rem}
-  .kid .av{width:60px;height:60px}
-  .card-box.now{padding:9px 10px 10px}
+  .kid .av{width:54px;height:54px}
+  .card-box.now{padding:8px 10px 8px}
   .card-box.left{gap:4px;padding:6px 12px 7px}
   .lrow+.lrow{padding-top:4px}
   .lnum b{font-size:1.5rem}
   .strip{gap:6px;padding:8px 10px 9px}
   .sgrid{gap:6px}
-  .strip .s{width:46px;height:46px}
+  .strip .s{width:42px;height:42px}
   .strip .undo{padding:6px}
   .side{gap:6px}
 }
@@ -619,6 +619,44 @@ html,body,button,a,input,select,label,.cell,.panel{touch-action:manipulation}
 .dchar{width:250px;height:250px}
 .dchar svg{width:100%;height:100%;display:block}
 
+
+/* ===== よていを おおきく みる ===== */
+.evshow{position:fixed;inset:0;z-index:73;background:rgba(45,35,25,.5);display:none;align-items:center;justify-content:center;padding:16px}
+.evshow.on{display:flex}
+.evcard{width:min(460px,100%);background:#f4f9ff;border:3px solid #c8dcf0;border-radius:28px;padding:22px 22px 18px;text-align:center;box-shadow:0 12px 40px rgba(40,50,70,.35)}
+.evcard.off{background:#fff8ee;border-color:#f0d6b4}
+.evday{font-size:1.15rem;font-weight:800;color:#5a6a7c;letter-spacing:.04em}
+.evemo{font-size:120px;line-height:1.15;margin:6px 0 2px}
+.evname{font-size:2.3rem;font-weight:900;color:#2f4f74;letter-spacing:.08em;line-height:1.3}
+.evcard.off .evname{color:#8a5a1e}
+.evleft{margin-top:10px;font-size:1.35rem;font-weight:800;color:#5a6a7c}
+.evleft b{font-size:2.1rem;color:#d9584e;margin:0 2px}
+.evleft.now{color:#d9584e;font-size:1.8rem}
+.evleft.past{color:#9aa4ae}
+.evnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
+.evnav[hidden]{display:none}
+.evnav button{width:52px;height:52px;border-radius:50%;border:2px solid #c8dcf0;background:#fff;font-size:1.2rem;color:#2f5d8a;cursor:pointer}
+.evnav i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#c8dcf0;margin:0 4px}
+.evnav i.on{background:#2f5d8a}
+.evback{margin-top:14px;border:none;background:#2f5d8a;color:#fff;font-family:inherit;font-weight:800;font-size:1.1rem;border-radius:18px;padding:12px 40px;cursor:pointer}
+.gev[data-d]{cursor:pointer}
+.cell .gev[data-d]{position:relative;z-index:4}
+/* ひだりの きょう・あした（ひづけカードの なか） */
+.todo{display:flex;flex-direction:column;gap:5px;margin-top:7px;padding-top:7px;border-top:1.5px dashed #ecdcc8}
+.todo[hidden]{display:none}
+.todo .trow{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0}
+.todo .trow.ico .gev.big .t{display:none}
+.todo .trow.ico .gev.big{padding:1px 6px}
+.todo .trow[hidden]{display:none}
+.todo .tl{flex:none;font-size:.72rem;font-weight:800;color:#fff;background:#2f5d8a;border-radius:7px;padding:2px 6px}
+.todo #tdRow1 .tl{background:#8aa6c4}
+.todo .tc{display:inline-flex;flex-wrap:nowrap;gap:4px;min-width:0;overflow:hidden}
+.side{overflow-y:auto;overscroll-behavior:contain}
+.gev.big{display:inline-flex;align-items:center;gap:3px;background:#e8f1fb;color:#2f5d8a;border:1.5px solid #c8dcf0;border-radius:10px;padding:2px 8px;font-size:.92rem;font-weight:800}
+.gev.big.off{background:#fdf0e1;color:#9a6a2a;border-color:#f0d6b4}
+.gev.big .e{font-size:1.15em}
+@media (max-height:720px){.lfoot{display:none}.card-box.left{gap:2px}}
+@media (max-height:780px){.todo{margin-top:4px;padding-top:4px;gap:3px}.gev.big{font-size:.82rem;padding:0 6px;line-height:1.45}.card-box.now{padding:6px 10px 6px}.side{gap:5px}.strip .s{width:36px;height:36px}.lfoot .lbar{height:6px}}
 /* ===== おうちのかたへ（はなしかたの ヒント）===== */
 .gguide-btn{display:inline-flex;align-items:center;gap:6px;margin-top:12px;border:1.5px solid #e2d6bf;background:#fffaf0;
   color:#7a6a52;border-radius:20px;padding:7px 16px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
@@ -647,6 +685,10 @@ html,body,button,a,input,select,label,.cell,.panel{touch-action:manipulation}
 
     <div class="card-box now">
       <div class="dline"><span class="ic" id="tIcon">☀️</span><span class="d"><span id="tDate">—</span><span class="w" id="tDow"></span></span></div>
+      <div class="todo" id="todoBox" hidden>
+        <span class="trow" id="tdRow0"><span class="tl">きょう</span><span class="tc" id="tdChips0"></span></span>
+        <span class="trow" id="tdRow1"><span class="tl">あした</span><span class="tc" id="tdChips1"></span></span>
+      </div>
     </div>
 
     <div class="card-box left" id="leftBox">
@@ -736,6 +778,16 @@ html,body,button,a,input,select,label,.cell,.panel{touch-action:manipulation}
 </div>
 
 
+<div class="evshow" id="evShow" role="dialog" aria-modal="true">
+  <div class="evcard" id="evCard">
+    <div class="evday" id="evDay"></div>
+    <div class="evemo" id="evEmo"></div>
+    <div class="evname" id="evName"></div>
+    <div class="evleft" id="evLeft"></div>
+    <div class="evnav" id="evNav"><button type="button" id="evPrev" aria-label="まえ">◀</button><span id="evDots"></span><button type="button" id="evNext" aria-label="つぎ">▶</button></div>
+    <button type="button" class="evback" id="evBack">もどる</button>
+  </div>
+</div>
 <div class="dexshow" id="dexShow" role="dialog" aria-modal="true">
   <div class="dexcard">
     <div class="dstage" id="dStage"></div>
@@ -1278,6 +1330,7 @@ function renderSide(){
   document.getElementById("tIcon").textContent=DOW[w].ic;
   document.getElementById("tDate").textContent=`${t.getMonth()+1}がつ ${t.getDate()}にち`;
   document.getElementById("tDow").textContent=DOW[w].nm;
+  renderTodo();
   renderLeft();
 }
 /* ことし・ねんど あと なんにち（きょうは かぞえない） */
@@ -1324,10 +1377,64 @@ function gcalHTML(d,mode2){
   const ev=g.filter(x=>x.t!=="food"),fd=g.filter(x=>x.t==="food");
   let s="";
   const lim=mode2==="month"?2:9;
-  ev.slice(0,lim).forEach(x=>{s+=`<span class="gev${x.t==="off"?" off":""}"><span class="e">${x.e}</span>${esc(mode2==="month"&&x.m?x.m:x.n)}</span>`;});
-  if(ev.length>lim)s+=`<span class="gev more">＋${ev.length-lim}</span>`;
+  ev.slice(0,lim).forEach((x,i)=>{s+=`<span class="gev${x.t==="off"?" off":""}" data-d="${key(d)}" data-i="${i}"><span class="e">${x.e}</span>${esc(mode2==="month"&&x.m?x.m:x.n)}</span>`;});
+  if(ev.length>lim)s+=`<span class="gev more" data-d="${key(d)}" data-i="${lim}">＋${ev.length-lim}</span>`;
   if(mode2!=="month")fd.forEach(x=>{s+=`<span class="gfood">🍴 ${mode2==="three"?"きゅうしょく：":""}${esc(x.n)}</span>`;});
   return s;
+}
+
+/* ===== よていを おおきく みる ===== */
+let evState=null;
+function evList(k){return ((GCAL.days||{})[k]||[]).filter(x=>(x.k==="*"||x.k===current)&&x.t!=="food");}
+function showEv(k,i){
+  const list=evList(k);if(!list.length)return;
+  evState={k,i:Math.max(0,Math.min(i,list.length-1))};drawEv();
+  document.getElementById("evShow").classList.add("on");
+}
+function drawEv(){
+  const {k,i}=evState,list=evList(k),x=list[i];
+  const [y,m,dd]=k.split("-").map(Number),d=new Date(y,m-1,dd);
+  const t=new Date(),today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  const left=Math.round((d-today)/86400000);
+  document.getElementById("evDay").textContent=`${m}がつ ${dd}にち（${DOW[d.getDay()].nm}）`;
+  document.getElementById("evEmo").textContent=x.e;
+  document.getElementById("evName").textContent=x.n;
+  const L=document.getElementById("evLeft");
+  L.className="evleft"+(left===0?" now":left<0?" past":"");
+  L.innerHTML=left===0?"きょう！":left===1?"あした！":left>1?`あと <b>${left}</b>かい ねたら`:"おわったよ";
+  const nav=document.getElementById("evNav");nav.hidden=list.length<2;
+  document.getElementById("evDots").innerHTML=list.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("");
+  document.getElementById("evCard").className="evcard"+(x.t==="off"?" off":"");
+}
+function hideEv(){document.getElementById("evShow").classList.remove("on");evState=null;}
+document.addEventListener("click",e=>{
+  const c=e.target.closest&&e.target.closest(".gev[data-d]");
+  if(!c)return;
+  e.stopPropagation();e.preventDefault();
+  showEv(c.dataset.d,+c.dataset.i||0);
+},true);
+document.getElementById("evShow").addEventListener("click",e=>{
+  if(e.target.closest("#evPrev")){evState.i=(evState.i-1+evList(evState.k).length)%evList(evState.k).length;drawEv();return;}
+  if(e.target.closest("#evNext")){evState.i=(evState.i+1)%evList(evState.k).length;drawEv();return;}
+  if(e.target.closest(".evcard")&&!e.target.closest("#evBack"))return;
+  hideEv();
+});
+/* ひだりの「きょう・あした」 */
+function renderTodo(){
+  const t=new Date(),box=document.getElementById("todoBox");
+  let any=false;
+  [0,1].forEach(n=>{
+    const d=addDays(new Date(t.getFullYear(),t.getMonth(),t.getDate()),n),k=key(d),list=evList(k);
+    const row=document.getElementById("tdRow"+n);row.hidden=!list.length;if(list.length)any=true;
+    row.classList.remove("ico");
+    document.getElementById("tdChips"+n).innerHTML=list.map((x,i)=>`<span class="gev big${x.t==="off"?" off":""}" data-d="${k}" data-i="${i}"><span class="e">${x.e}</span><span class="t">${esc(x.m||x.n)}</span></span>`).join("");
+  });
+  box.hidden=!any;
+  /* はいりきらない ときは えだけに する（おすと おおきく みられる） */
+  requestAnimationFrame(()=>[0,1].forEach(n=>{
+    const tc=document.getElementById("tdChips"+n);
+    if(tc.scrollWidth>tc.clientWidth+1)document.getElementById("tdRow"+n).classList.add("ico");
+  }));
 }
 const BIRTHDAY={k1:"2023-02-25",k2:"2023-02-25"};   /* たんじょうび： k1=あかね  k2=そうま */
 function stHTML(d,sl){
