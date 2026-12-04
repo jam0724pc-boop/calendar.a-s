@@ -264,6 +264,12 @@ button{font-family:inherit;color:inherit}
 .cell .gev.more{background:#f1ede4;color:#8a7a68;border-color:#e2d8c6}
 .cell .gfood{font-size:.72rem;font-weight:700;color:#7a6a52;background:rgba(255,250,240,.95);border-radius:5px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cell .offbg{position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(240,214,180,.18) 0 8px,transparent 8px 16px);pointer-events:none;z-index:0}
+/* 「1か月」の よていの ふだ（すこし おおきく） */
+.cell .gev{font-size:13.5px;padding:1px 5px;border-radius:6px;letter-spacing:-.05em}
+.cell .gev .e{font-size:1.15em}
+.cell .gev.long{font-size:12px}
+.month .cell .bot:has(.gev),.app:not(.week):not(.three) .cell .bot:has(.gev){max-width:90%}
+@media (max-width:1100px){.cell .gev{font-size:12px}}
 .week .cell .gev{font-size:.74rem;padding:1px 6px;white-space:normal}
 .week .cell .gfood{white-space:normal;font-size:.7rem;line-height:1.35}
 .three .cell .gfood{white-space:normal}
@@ -1377,7 +1383,7 @@ function gcalHTML(d,mode2){
   const ev=g.filter(x=>x.t!=="food"),fd=g.filter(x=>x.t==="food");
   let s="";
   const lim=mode2==="month"?2:9;
-  ev.slice(0,lim).forEach((x,i)=>{s+=`<span class="gev${x.t==="off"?" off":""}" data-d="${key(d)}" data-i="${i}"><span class="e">${x.e}</span>${esc(mode2==="month"&&x.m?x.m:x.n)}</span>`;});
+  ev.slice(0,lim).forEach((x,i)=>{const lb=mode2==="month"&&x.m?x.m:x.n;s+=`<span class="gev${x.t==="off"?" off":""}${mode2==="month"&&lb.replace(/\s/g,"").length>=6?" long":""}" data-d="${key(d)}" data-i="${i}"><span class="e">${x.e}</span>${esc(mode2==="month"&&x.m?x.m:x.n)}</span>`;});
   if(ev.length>lim)s+=`<span class="gev more" data-d="${key(d)}" data-i="${lim}">＋${ev.length-lim}</span>`;
   if(mode2!=="month")fd.forEach(x=>{s+=`<span class="gfood">🍴 ${mode2==="three"?"きゅうしょく：":""}${esc(x.n)}</span>`;});
   return s;
