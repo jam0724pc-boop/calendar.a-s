@@ -764,6 +764,24 @@ html,body,button,a,input,select,label,.cell,.panel{touch-action:manipulation}
 .mstart.big{animation:mpulse .35s ease-in-out 3}
 @keyframes mpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (max-height:760px){.mtop{height:60px}.mpic{width:240px}.mpic .art{width:160px;height:160px}.mside{width:220px}}
+/* ===== かいはつしゃ がめん（テストよう）===== */
+.devbtn{display:block;margin:14px auto 0;background:none;border:none;font-family:inherit;font-size:.72rem;color:#a39a88;text-decoration:underline;cursor:pointer}
+.dev{position:fixed;inset:0;z-index:71;background:#f4f1ea;display:none;flex-direction:column}
+.dev.on{display:flex}
+.devtop{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#41526a;color:#fff;flex-wrap:wrap}
+.devtop h2{margin:0;font-size:1.05rem;font-weight:800;white-space:nowrap}
+.devtop .note{font-size:.72rem;opacity:.85}
+.devtop button{font-family:inherit;font-weight:800;font-size:.95rem;border:none;border-radius:18px;padding:8px 14px;background:#fff;color:#41526a;cursor:pointer}
+.devtop .mon{background:#6a7b94;color:#fff}
+.devtop .mon.on{background:#f3c44e;color:#41526a}
+.devtop .cls{margin-left:auto}
+.devsum{flex:none;padding:6px 16px;font-size:.8rem;font-weight:700;color:#5c5545;background:#fffdf8;border-bottom:1px solid #e6dcc8}
+.devgrid{flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;align-content:start;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.devc{background:#fff;border:1.5px solid #e6dcc8;border-radius:14px;padding:6px 4px 5px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink)}
+.devc svg{width:64px;height:64px;display:block;margin:0 auto}
+.devc .n{font-size:.78rem;font-weight:800;line-height:1.2;min-height:2.4em;display:flex;align-items:center;justify-content:center}
+.devc .b{font-size:.68rem;letter-spacing:1px;opacity:.85}
+.devc .no{opacity:.25}
 </style>
 </head>
 <body>
@@ -836,6 +854,12 @@ html,body,button,a,input,select,label,.cell,.panel{touch-action:manipulation}
 <div class="cheer" id="cheer" aria-hidden="true"></div>
 <div class="ovl" id="ovl"></div>
 
+<div class="dev" id="dev" role="dialog" aria-modal="true">
+  <div class="devtop"><h2>🛠 かいはつしゃ がめん</h2><span class="note">ここで ひらいても ずかん・ガチャ・もじの きろくは かわりません</span>
+    <span id="devMons"></span><button type="button" class="cls" id="devClose">とじる</button></div>
+  <div class="devsum" id="devSum"></div>
+  <div class="devgrid" id="devGrid"></div>
+</div>
 <div class="panel" id="pinPanel" role="dialog" aria-modal="true">
   <h2>おとなの かた へ</h2>
   <div class="sub">4けたの あんしょうばんごうを いれてください</div>
@@ -920,6 +944,7 @@ html,body,button,a,input,select,label,.cell,.panel{touch-action:manipulation}
   <button class="addbtn" id="toFree">🗓 はりわすれた シールを はる</button>
   <button class="addbtn" id="toCards">🎴 よていカードを へんしゅうする</button>
   <button class="close" id="cfgClose">とじる</button>
+  <button type="button" class="devbtn" id="toDev">🛠 かいはつしゃ がめん（テストよう）</button>
 </div>
 
 <div class="panel" id="cardPanel" role="dialog" aria-modal="true">
@@ -2109,7 +2134,7 @@ function machineSVG(){
   </svg>`;
 }
 
-let pinBuf="", pinOkUntil=0;
+let pinBuf="", pinOkUntil=0, pinNext=null;
 function drawPin(){
   document.querySelectorAll("#pinView i").forEach((el,i)=>el.classList.toggle("on",i<pinBuf.length));
 }
@@ -2134,6 +2159,7 @@ function tryPin(){
     pinOkUntil=Date.now()+2*60*1000;
     pinBuf="";drawPin();
     document.getElementById("pinPanel").classList.remove("on");
+    if(pinNext){const f=pinNext;pinNext=null;closePanel();f();return;}
     gachaOpen();
   }else{
     const el=document.getElementById("pinPanel");
@@ -2142,6 +2168,7 @@ function tryPin(){
   }
 }
 function askGacha(){
+  pinNext=null;
   if(Date.now()<pinOkUntil){gachaOpen();return;}
   pinBuf="";drawPin();openPanel("pinPanel");
 }
@@ -2409,7 +2436,7 @@ const MOJI_KEY="seal-moji-v1";
 let moji=null;
 function mojiStore(){try{return JSON.parse(localStorage.getItem(MOJI_KEY)||"{}");}catch(e){return{};}}
 function mojiMine(){const a=mojiStore();return a[current]||{nara:0,stars:{}};}
-function mojiSave(me){const a=mojiStore();a[current]=me;try{localStorage.setItem(MOJI_KEY,JSON.stringify(a));}catch(e){}}
+function mojiSave(me){if(devMode)return;const a=mojiStore();a[current]=me;try{localStorage.setItem(MOJI_KEY,JSON.stringify(a));}catch(e){}}
 function naraOK(nm){return /^[ぁ-ゖ]{2,3}$/.test(nm)&&!/[ぁぃぅぇぉっゃゅょゎ]/.test(nm);}
 function traceChar(nm){return KANA_STROKES[nm[0]]?nm[0]:"";}
 function mojiBtnHTML(c){return `<button type="button" class="mojibtn" onclick="openMoji('${c.id}',event)">✏️ もじで あそぶ</button>`;}
@@ -2634,6 +2661,29 @@ document.getElementById("mojiClose").onclick=closeMoji;
 window.addEventListener("resize",()=>{if(!moji||moji.tab!=="nazo"||!moji.nz)return;const cv=document.getElementById("mzCv"),pp=document.getElementById("mzPaper");if(!cv||!pp)return;
   const dpr=window.devicePixelRatio||1,R=pp.getBoundingClientRect();cv.width=Math.round(R.width*dpr);cv.height=Math.round(R.height*dpr);nazoDraw();});
 
+/* ===== かいはつしゃ がめん：ぜんぶの なかまを ためせる（きろくは しない）===== */
+let devMode=false,devMon=null;
+function openDev(){
+  closePanel();devMode=true;
+  const ms=Object.keys(MONTHCHARS).map(Number).sort((a,b)=>((a+3)%12)-((b+3)%12));
+  if(!devMon||!MONTHCHARS[devMon]){const m=new Date().getMonth()+1;devMon=MONTHCHARS[m]?m:ms[ms.length-1];}
+  document.getElementById("devMons").innerHTML=ms.map(m=>`<button type="button" class="mon${m===devMon?" on":""}" data-m="${m}">${m}がつ</button>`).join(" ");
+  document.querySelectorAll("#devMons .mon").forEach(b=>b.onclick=()=>{devMon=+b.dataset.m;openDev();});
+  const set=MONTHCHARS[devMon]||[];
+  const cnt=f=>set.filter(f).length;
+  document.getElementById("devSum").textContent=`${devMon}がつ：${set.length}しゅるい ／ 📷しゃしん ${cnt(c=>PHOTOS[c.id])} ／ 👪おうちのかたへ ${cnt(c=>GUIDE[c.id])} ／ 🔤ならべる ${cnt(c=>naraOK(c.nm))} ／ ✍なぞる「もじ」 ${cnt(c=>traceChar(c.nm))}　※ タッチすると ずかんと おなじ がめんが ひらきます`;
+  const g=document.getElementById("devGrid");
+  g.innerHTML=set.map(c=>`<button type="button" class="devc" data-id="${c.id}">${c.svg}<div class="n">${esc(c.nm)}</div>`+
+    `<div class="b">${"★".repeat(c.r)} <span class="${PHOTOS[c.id]?"":"no"}">📷</span><span class="${GUIDE[c.id]?"":"no"}">👪</span><span class="${naraOK(c.nm)?"":"no"}">🔤</span><span class="${traceChar(c.nm)?"":"no"}">✍</span></div></button>`).join("");
+  g.querySelectorAll(".devc").forEach(b=>b.onclick=()=>{const c=set.find(x=>x.id===b.dataset.id);if(c)showDexChar(c,devMon);});
+  document.getElementById("dev").classList.add("on");
+}
+function closeDev(){devMode=false;document.getElementById("dev").classList.remove("on");}
+document.getElementById("devClose").onclick=closeDev;
+document.getElementById("toDev").onclick=()=>{
+  if(Date.now()<pinOkUntil){openDev();return;}
+  pinNext=openDev;pinBuf="";drawPin();closePanel();openPanel("pinPanel");
+};
 /* ===== よていの パネル ===== */
 function openDay(d){
   picking=d;
@@ -2840,7 +2890,7 @@ document.getElementById("freeEnd").onclick=()=>{setFree(false);render();};
 document.getElementById("planBtn").onclick=()=>{setPlanEdit(!planEdit);render();};
 document.getElementById("qClose").onclick=closePanel;
 document.getElementById("gachaBtn").onclick=askGacha;
-document.getElementById("pinCancel").onclick=()=>{pinBuf="";drawPin();closePanel();};
+document.getElementById("pinCancel").onclick=()=>{pinBuf="";pinNext=null;drawPin();closePanel();};
 document.getElementById("gAgain").onclick=gachaRoll;
 document.getElementById("gClose").onclick=closePanel;
 document.getElementById("dexBtn").onclick=()=>{const t=new Date();dexY=t.getFullYear();dexM=t.getMonth()+1;dexPick=null;dexOpen();};
