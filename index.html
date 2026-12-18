@@ -2852,14 +2852,15 @@ function charDone(){
       const btn=document.querySelector(`.mlv[data-k="${nx.k}"]`);
       if(btn&&btn.disabled){btn.disabled=false;btn.querySelector(".ck").textContent="✨";const sm=btn.querySelector("small");if(sm)sm.remove();btn.classList.add("unlock");}});},1600);
 }
-/* はなまる：かいた じの うしろに うすく おおきく かく（じが しゅやく） */
+/* はなまる：かみの みぎしたに かく（かいた じには かからない） */
 function hanamaru(){
-  const bg=document.getElementById("mzBg");if(!bg)return;
-  const c=54.5,f=v=>v.toFixed(1),sp=[],ring=[];
-  for(let i=0;i<=300;i++){const t=i/300*2.6*Math.PI*2,r=1+25*i/300;sp.push((i?"L":"M")+f(c+r*Math.cos(t))+" "+f(c+r*Math.sin(t)));}
-  for(let i=0;i<=900;i++){const t=i/900*Math.PI*2*1.04-Math.PI/2;ring.push((i?"L":"M")+f(c+34*Math.cos(t)+13*Math.cos(7*(t+Math.PI/2)-Math.PI/2))+" "+f(c+34*Math.sin(t)+13*Math.sin(7*(t+Math.PI/2)-Math.PI/2)));}
-  bg.innerHTML=`<g opacity=".4"><path class="mhana" d="${sp.join("")}" pathLength="100" stroke="#e8566e" stroke-width="3" fill="none" stroke-linecap="round"/>`+
-    `<path class="mhana s2" d="${ring.join("")}" pathLength="100" stroke="#e8566e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const fx=document.getElementById("mzFx");if(!fx)return;
+  fx.querySelectorAll(".mhanag").forEach(x=>x.remove());
+  const f=v=>v.toFixed(1),sp=[],ring=[];
+  for(let i=0;i<=200;i++){const t=i/200*2.2*Math.PI*2,r=.5+8.5*i/200;sp.push((i?"L":"M")+f(r*Math.cos(t))+" "+f(r*Math.sin(t)));}
+  for(let i=0;i<=700;i++){const t=i/700*Math.PI*2*1.05-Math.PI/2;ring.push((i?"L":"M")+f(12*Math.cos(t)+5*Math.cos(7*(t+Math.PI/2)-Math.PI/2))+" "+f(12*Math.sin(t)+5*Math.sin(7*(t+Math.PI/2)-Math.PI/2)));}
+  fx.insertAdjacentHTML("beforeend",`<g class="mhanag" transform="translate(91 91) rotate(-12) scale(.92)"><path class="mhana" d="${sp.join("")}" pathLength="100" stroke="#e8566e" stroke-width="2.3" fill="none" stroke-linecap="round"/>`+
+    `<path class="mhana s2" d="${ring.join("")}" pathLength="100" stroke="#e8566e" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`);
 }
 /* ちいさな おいわい：かみの ふちから ほしが とびだす（じには かからない） */
 function miniBurst(el){
