@@ -1168,6 +1168,16 @@ body.starfly .cell .mk.new,body.starfly .cell .spark{visibility:hidden}
 @keyframes pspk{to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
 .mspark{stroke-width:5.500px}
 .mres{gap:6px}.kcard.big .mresrow{flex-wrap:nowrap;margin-bottom:8px}
+
+/* ===== よていの えと シールを よこに ならべる ===== */
+.cell .gbig.under{justify-content:flex-start;padding-left:4%}
+.cell .gbig.under .ico{width:46%;max-width:46%;height:auto}
+.cell:has(.gbig.under) .st{left:72%;top:52%;width:40%}
+.cell:has(.gbig.under) .mk{left:72%;top:52%;width:30%}
+.three .cell .gart.under{justify-content:flex-start;padding-left:6%}
+.three .cell .gart.under .ico{width:42%}
+.three .cell:has(.gart.under) .st{left:72%;top:82%;width:40%}
+.three .cell:has(.gart.under) .mk{left:72%;top:82%;width:27%}
 </style>
 </head>
 <body>
@@ -1959,8 +1969,8 @@ function gcalOf(d){
   return xmasEv(key(d)).concat((GCAL.days||{})[key(d)]||[]).filter(x=>x.k==="*"||x.k===current);
 }
 /* シールも ほかの よていも まだ ない ひは、よていの えを おおきく みせる */
-function bigDay(d){const r=rec(d);if(r.s||r.m||(r.p&&r.p.length)||r.memo)return false;const t=new Date();return !(t.getMonth()===11&&t.getDate()===26&&same(d,t));}
-function bigArt(d){const L=gcalOf(d).filter(x=>x.t!=="food");const b=L.length&&bigDay(d)&&(L.find(x=>x.t!=="off")||L[0]);return b?`<span class="gart" aria-hidden="true">${emo(b.e)}</span>`:"";}
+function bigDay(d){const r=rec(d);if((r.p&&r.p.length)||r.memo)return false;const t=new Date();return !(t.getMonth()===11&&t.getDate()===26&&same(d,t));}
+function bigArt(d){const L=gcalOf(d).filter(x=>x.t!=="food");const b=L.length&&bigDay(d)&&(L.find(x=>x.t!=="off")||L[0]);return b?`<span class="gart${rec(d).s||rec(d).m?" under":""}" aria-hidden="true">${emo(b.e)}</span>`:"";}
 function gcalHTML(d,mode2){
   const g=gcalOf(d);if(!g.length)return"";
   const ev=g.filter(x=>x.t!=="food"),fd=g.filter(x=>x.t==="food");
@@ -2250,7 +2260,7 @@ function cellHTML(d,hol,evt){
   }
   if(wk){bot+=gcalHTML(d,"week");s+=bigArt(d);}
   else{const gt=gcalHTML(d,"month");if(gt){const L=gcalOf(d).filter(x=>x.t!=="food"),b=bigDay(d)&&(L.find(x=>x.t!=="off")||L[0]);
-    s+=b?`<span class="gbig" aria-hidden="true">${emo(b.e)}</span><span class="gtop big">${gt}</span>`:`<span class="gtop">${gt}</span>`;}}
+    s+=b?`<span class="gbig${r.s||r.m?" under":""}" aria-hidden="true">${emo(b.e)}</span><span class="gtop big">${gt}</span>`:`<span class="gtop">${gt}</span>`;}}
   if(hol)bot+=`<span class="hol">${hol}</span>`;
   else if(evt)bot+=evt===(gcalOf(d).some(x=>x.n===evt)&&(wk||bigDay(d))?evt:null)?"":`<span class="evt">★${evt}</span>`;
   if(r.memo)bot+=`<span class="memo">${esc(r.memo)}</span>`;
