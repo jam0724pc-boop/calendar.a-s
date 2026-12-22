@@ -1170,14 +1170,22 @@ body.starfly .cell .mk.new,body.starfly .cell .spark{visibility:hidden}
 .mres{gap:6px}.kcard.big .mresrow{flex-wrap:nowrap;margin-bottom:8px}
 
 /* ===== よていの えと シールを よこに ならべる ===== */
-.cell .gbig.under{justify-content:flex-start;padding-left:4%}
-.cell .gbig.under .ico{width:46%;max-width:46%;height:auto}
+.cell .gbig.under{justify-content:flex-start;padding-left:4%;top:42px;bottom:21px}
+.cell:has(.gbig.under) .st,.cell:has(.gbig.under) .mk{top:57%}
+.cell .gbig.under .ico{width:auto;height:100%;max-width:46%}
+#mojiFirstTab{display:none}
+.evname .nb{display:inline-block;white-space:nowrap}
 .cell:has(.gbig.under) .st{left:72%;top:52%;width:40%}
 .cell:has(.gbig.under) .mk{left:72%;top:52%;width:30%}
 .three .cell .gart.under{justify-content:flex-start;padding-left:6%}
 .three .cell .gart.under .ico{width:42%}
 .three .cell:has(.gart.under) .st{left:72%;top:82%;width:40%}
 .three .cell:has(.gart.under) .mk{left:72%;top:82%;width:27%}
+
+/* ===== こまかい しあげ（2026-12-23） ===== */
+.strip .slabel{margin-bottom:9px}
+.week .cell .fg{white-space:nowrap;font-size:.68rem;letter-spacing:0}
+.gresult:empty{min-height:26px}
 </style>
 </head>
 <body>
@@ -1999,7 +2007,7 @@ function drawEv(){
   const left=Math.round((d-today)/86400000);
   document.getElementById("evDay").textContent=`${m}がつ ${dd}にち（${DOW[d.getDay()].nm}）`;
   document.getElementById("evEmo").innerHTML=emo(x.e);
-  document.getElementById("evName").textContent=x.n;
+  document.getElementById("evName").innerHTML=String(x.n).split(/[\s　]+/).filter(Boolean).map(w=>`<span class="nb">${esc(w)}</span>`).join(" ");
   const L=document.getElementById("evLeft");
   L.className="evleft"+(left===0?" now":left<0?" past":"");
   L.innerHTML=left===0?"きょう！":left===1?"あした！":left>1?`あと <b>${left}</b>かい ねたら`:"おわったよ";
@@ -2309,7 +2317,7 @@ function render(){
       const d=addDays(view,i-1),hol=holidays(d.getFullYear(),d.getMonth()+1)[d.getDate()];
       const c=document.createElement("button");
       c.className=`cell s${d.getDay()}`+(hol?" holiday":"")+(same(d,today)?" today":"");
-      c.innerHTML=cellHTML3(d,hol,tag);c.onclick=()=>onCell(d);grid.appendChild(c);
+      c.innerHTML=cellHTML3(d,hol,dayTag(d));c.onclick=()=>onCell(d);grid.appendChild(c);
     });
   }else if(mode==="week"){
     const start=addDays(view,-((view.getDay()+6)%7));
@@ -2415,7 +2423,7 @@ function renderStrip(){
   m.textContent=msgOverride||(planEdit?"よていを いれる日を えらんでね":
     (held?(held==="erase"?"けす日を えらんでね":
       (freeSticker?"どの日にも つけられます":(held.startsWith("m_")?"きょうの ひに つけよう":"きょうの ひに はろう")))
-     :(showSeals?"シールを えらんでね":"きょうも がんばったね⭐️")));
+     :(showSeals?"シールを えらんでね":"きょうも がんばったね！")));
   el.appendChild(m);
 
   const f=document.createElement("div");f.className="foot";
@@ -2922,7 +2930,7 @@ function naraStart(){
   moji.nr={...T,stage};
   let tiles=letters.slice();
   if(stage>=1){
-    let cand=[];letters.forEach(l=>simOf(l).forEach(x=>{if(!letters.includes(x)&&!cand.includes(x))cand.push(x);}));
+    let cand=[];letters.forEach(l=>simOf(l).forEach(x=>{if(!letters.includes(x)&&!cand.includes(x)&&!"ぁぃぅぇぉゎ".includes(x))cand.push(x);}));
     const pri=cand.filter(x=>SMALLK.includes(x)||letters.some(y=>SMALLK.includes(y)&&BIGK[SMALLK.indexOf(y)]===x));
     cand=pri.concat(shuffle(cand.filter(x=>!pri.includes(x)))).slice(0,stage);
     if(cand.length<stage){const pool=[...DECOY].filter(x=>!letters.includes(x)&&!cand.includes(x));while(cand.length<stage)cand.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);}
@@ -4082,6 +4090,14 @@ function wrLines(id,n){
   if(seg.length>1&&seg.reduce((a,b)=>a+b,0)===n&&Math.max(...seg)<=8&&Math.min(...seg)>=3)return seg;
   const a=Math.ceil(n/2);return [a,n-a];
 }
+
+/* ===== 3日間の ラベルを ほんとうの 日に あわせる ===== */
+function dayTag(d){const t=new Date(),a=new Date(d.getFullYear(),d.getMonth(),d.getDate()),b=new Date(t.getFullYear(),t.getMonth(),t.getDate()),n=Math.round((a-b)/864e5);
+  return n===0?"きょう":n===-1?"きのう":n===1?"あした":n===2?"あさって":n===-2?"おととい":n<0?(-n)+"にち まえ":n+"にち あと";}
+
+/* ほかの がめんを ひらいたら スターの えんしゅつを かたづける */
+function starStop(){try{starT.forEach(clearTimeout);starT=[];document.getElementById("starfx").innerHTML="";document.body.classList.remove("starfly");}catch(e){}}
+["openPanel","openMoji","evOpen","evShow","openCfg"].forEach(n=>{const f=window[n];if(typeof f==="function")window[n]=function(){starStop();return f.apply(this,arguments);};});
 </script>
 </body>
 </html>
